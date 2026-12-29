@@ -10,7 +10,7 @@
         android:allowBackup="true"
         android:label="مذكراتي الصوتية"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Material3.DayNight.NoActionBar">
+        android:theme="@style/Theme.VoiceNotes">
         <activity
             android:name=".MainActivity"
             android:exported="true"
