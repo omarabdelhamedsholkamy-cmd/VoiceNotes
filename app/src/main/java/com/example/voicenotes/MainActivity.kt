@@ -23,6 +23,7 @@ import java.util.Date
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
+
     private lateinit var etNote: EditText
     private lateinit var tvStatus: TextView
     private lateinit var btnMic: Button
@@ -30,6 +31,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnNew: Button
     private lateinit var btnShare: Button
     private lateinit var btnSavedNotes: Button
+
     private var speechRecognizer: SpeechRecognizer? = null
     private lateinit var speechIntent: Intent
     private var isListening = false
@@ -38,6 +40,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
         etNote = findViewById(R.id.etNote)
         tvStatus = findViewById(R.id.tvStatus)
         btnMic = findViewById(R.id.btnMic)
@@ -45,21 +48,31 @@ class MainActivity : AppCompatActivity() {
         btnNew = findViewById(R.id.btnNew)
         btnShare = findViewById(R.id.btnShare)
         btnSavedNotes = findViewById(R.id.btnSavedNotes)
+
         checkAudioPermission()
         setupSpeechRecognizer()
-        btnMic.setOnClickListener { if (isListening) stopListening() else startListening() }
+
+        btnMic.setOnClickListener {
+            if (isListening) stopListening() else startListening()
+        }
+
         btnSave.setOnClickListener {
             val text = etNote.text.toString().trim()
             if (text.isNotEmpty()) {
                 saveNoteLocally(text)
-                Toast.makeText(this, "ØªÙ… Ø­ÙØ¸ Ø§Ù„Ù…Ø°ÙƒØ±Ø©", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "ØªÙ… Ø­ÙØ¸ Ø§Ù„Ù…Ø°ÙƒØ±Ø© Ø¨Ù†Ø¬Ø§Ø­", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "Ø§Ù„Ù…Ø°ÙƒØ±Ø© ÙØ§Ø±ØºØ©!", Toast.LENGTH_SHORT).show()
             }
         }
+
         btnNew.setOnClickListener {
             stopListening()
             etNote.setText("")
             confirmedText = ""
+            tvStatus.text = "Ø¬Ø§Ù‡Ø² Ù„Ù…Ø°ÙƒØ±Ø© Ø¬Ø¯ÙŠØ¯Ø©"
         }
+
         btnShare.setOnClickListener {
             val text = etNote.text.toString().trim()
             if (text.isNotEmpty()) {
@@ -67,45 +80,127 @@ class MainActivity : AppCompatActivity() {
                     type = "text/plain"
                     putExtra(Intent.EXTRA_TEXT, text)
                 }
-                startActivity(Intent.createChooser(shareIntent, "Ù…Ø´Ø§Ø±ÙƒØ©"))
+                startActivity(Intent.createChooser(shareIntent, "Ù…Ø´Ø§Ø±ÙƒØ© Ø§Ù„Ù…Ø°ÙƒØ±Ø© Ø¹Ø¨Ø±"))
             }
         }
+
         btnSavedNotes.setOnClickListener { showSavedNotesDialog() }
     }
-š]˜]H[ˆÚXÚÐ]Y[Ô\›Z\ÜÚ[ÛŠ
-HÂˆYˆ
-ÛÛ^ÛÛ\]˜ÚXÚÔÙ[”\›Z\ÜÚ[ÛŠ\ËX[šY™\Ýœ\›Z\ÜÚ[Û‹”‘PÓÔ‘ÐUQSÊHOHXÚØYÙSX[˜YÙ\‹”T“RTÔÒSÓ—ÑÔS•Q
-HÂˆXÝ]š]PÛÛ\]œ™\]Y\Ý\›Z\ÜÚ[ÛœÊ\Ë\œ˜^SÙŠX[šY™\Ýœ\›Z\ÜÚ[Û‹”‘PÓÔ‘ÐUQSÊKL
-BˆBˆB‚ˆš]˜]H[ˆÙ]\ÜYXÚ™XÛÙÛš^™\Š
-HÂˆÜYXÚ™XÛÙÛš^™\ˆHÜYXÚ™XÛÙÛš^™\‹˜Ü™X]TÜYXÚ™XÛÙÛš^™\Š\ÊBˆÜYXÚ[[H[[
-™XÛÙÛš^™\’[[PÕSÓ—Ô‘PÓÑÓ’V‘WÔÔQPÒ
-K˜\HÂˆ]^˜J™XÛÙÛš^™\’[[‘VWÓS‘ÕPQÑWÓSÑS™XÛÙÛš^™\’[[“S‘ÕPQÑWÓSÑSÑ”‘QWÑ“Ô“JBˆ]^˜J™XÛÙÛš^™\’[[‘VWÓS‘ÕPQÑK˜\‹QQÈŠBˆ]^˜J™XÛÙÛš^™\’[[‘VWÔ‘Q‘T—ÓÑ‘“S‘KYJBˆ]^˜J™XÛÙÛš^™\’[[‘VWÔT•PSÔ‘TÕSËYJBˆBˆÜYXÚ™XÛÙÛš^™\ËœÙ]™XÛÙÛš][Û“\Ý[™\ŠØš™XÝˆ™XÛÙÛš][Û“\Ý[™\ˆÂˆÝ™\œšYH[ˆÛ™YÚ[›š[™ÓÙ”ÜYXÚ
 
-HßBˆÝ™\œšYH[ˆÛ”›\ÐÚ[™ÙY
-›\ÙŽˆ›Ø]
-HßBˆÝ™\œšYH[ˆÛY™™\”™XÙZ]™Y
-Y™™\Žˆž]P\œ˜^OÊHßBˆÝ™\œšYH[ˆÛ‘[™Ù”ÜYXÚ
+    private fun checkAudioPermission() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+            != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 100)
+        }
+    }
 
-HßBˆÝ™\œšYH[ˆÛ”™XYQ›Ü”ÜYXÚ
-\˜[\Îˆ[™OÊHÈ”Ý]\Ë^H¶+6)ö,vbˆ6)öa6)ö,ö*¶av)ö.K‹‹ˆˆBˆÝ™\œšYH[ˆÛ•\œ›ÜŠ\œ›ÜŽˆ[
-HÈYˆ
-\Ó\Ý[š[™ÊH™\Ý\\Ý[š[™Ê
-HBˆÝ™\œšYH[ˆÛ”™\Ý[Ê™\Ý[Îˆ[™OÊHÂˆ˜[X]Ú\ÈH™\Ý[ÏË™Ù]Ýš[™Ð\œ˜^S\Ý
-ÜYXÚ™XÛÙÛš^™\‹”‘TÕS×Ô‘PÓÑÓ’USÓŠBˆYˆ
-[X]Ú\Ëš\Ó[Ü‘[\J
-JHÂˆ˜[Ú[šÈHX]Ú\ÖÌBˆÛÛ™š\›YY^HYˆ
-ÛÛ™š\›YY^š\Ñ[\J
-JHÚ[šÈ[ÙH‰ÛÛ™š\›YY^	Ú[šÈ‚ˆ]›ÝKœÙ]^
-ÛÛ™š\›YY^
-Bˆ]›ÝKœÙ]Ù[XÝ[ÛŠ]›ÝK^›[™Ý
-BˆBˆYˆ
-\Ó\Ý[š[™ÊH™\Ý\\Ý[š[™Ê
-BˆBˆÝ™\œšYH[ˆÛ”\X[™\Ý[Ê\X[™\Ý[Îˆ[™OÊHÂˆ˜[X]Ú\ÈH\X[™\Ý[ÏË™Ù]Ýš[™Ð\œ˜^S\Ý
-ÜYXÚ™XÛÙÛš^™\‹”‘TÕS×Ô‘PÓÑÓ’USÓŠBˆYˆ
-[X]Ú\Ëš\Ó[Ü‘[\J
-JHÂˆ˜[HX]Ú\ÖÌBˆ]›ÝKœÙ]^
-Yˆ
-ÛÛ™š\›YY^š\Ñ[\J
-JH[ÙH‰ÛÛ™š\›YY^	ŠBˆ]›ÝKœÙ]Ù[XÝ[ÛŠ]›ÝK^›[™Ý
-BˆBˆBˆÝ™\œšYH[ˆÛ‘]™[
-]™[\Nˆ[\˜[\Îˆ[™OÊHßBˆJBˆB‚&—fFRgVâ7F'DÆ—7FVæ–ær‚’°¢–b„6öçFW‡D6ö×Bæ6†V6µ6VÆeW&Ö—76–öâ‡F†—2ÂÖæ–fW7BçW&Ö—76–öâå$T4õ$EôTD”ò’Ò6¶vTÖævW"åU$Ô•54”ôåôu$åDTB’°¢6†V6´VF–õW&Ö—76–öâ‚“²&WGW&à¢Ð¢6öæf—&ÖVEFW‡BÒWDæ÷FRçFW‡BçFõ7G&–ær‚’çG&–Ò‚¢—4Æ—7FVæ–ærÒG'VP¢'FäÖ–2çFW‡BÒ-Š]˜­˜-Š}˜Š}˜MŠ­‹=ŠÍ˜­˜B ¢7VV6…&V6övæ—¦W#òç7F'DÆ—7FVæ–ær‡7VV6„–çFVçB¢Ð ¢&—fFRgVâ&W7F'DÆ—7FVæ–ær‚’°¢G'’²7VV6…&V6övæ—¦W#òæ6æ6VÂ‚“²7VV6…&V6övæ—¦W#òç7F'DÆ—7FVæ–ær‡7VV6„–çFVçB’Ò6F6‚†S¢W†6WF–öâ’·Ð¢Ð ¢&—fFRgVâ7F÷Æ—7FVæ–ær‚’°¢—4Æ—7FVæ–ærÒfÇ6P¢7VV6…&V6övæ—¦W#òç7F÷Æ—7FVæ–ær‚¢'FäÖ–2çFW‡BÒ-Š}‹m‹-‹2˜M˜MŠ­ŠÝŠýŠ² ¢Ge7FGW2çFW‡BÒ-Š­˜RŠ]Š˜-Š}˜Š}˜Mš­‹=ŠÍ˜­˜B ¢Ð ¢&—fFRgVâ6fTæ÷FTÆö6ÆÇ’†6öçFVçC¢7G&–ær’°¢fÂ&Vg2ÒvWE6†&VE&VfW&Væ6W2‚%fö–6Tæ÷FW5&Vg2"Â6öçFW‡BäÔôDUõ$•dDR¢fÂæ÷FW4'&’Ò¥4ôä'&’‡&Vg2ævWE7G&–ær‚$æ÷FW2"Â%µÒ"’¢fÂFFRÒ6–×ÆTFFTf÷&ÖB‚'———’ôÔÒöFBÒ†ƒ¦ÖÒ"ÂÆö6ÆR‚&""’’æf÷&ÖB„FFR‚’¢fÂæWtæ÷FRÒ¥4ôäö&¦V7B‚’æÇ’²WB‚&FFR"ÂFFR“²WB‚'FW‡B"Â6öçFVçB’Ð¢fÂWFFVBÒ¥4ôä'&’‚’æÇ’²WB†æWtæ÷FR’Ð¢f÷"†’–âVçF–Âæ÷FW4'&’æÆVæwF‚‚’’WFFVBçWB†æ÷FW4'&’ævWD¥4ôäö&¦V7B†’’¢&Vg2æVF—B‚’çWE7G&–ær‚$æ÷FW2"ÂWFFVBçFõ7G&–ær‚’’æÇ’‚¢Ð ¢&—fFRgVâ6†÷u6fVDæ÷FW4F–Æör‚’°¢fÂ&Vg2ÒvWE6†&VE&VfW&Væ6W2‚%fö–6Tæ÷FW5&Vg2"Â6öçFW‡BäÔôDUõ$•dDR¢fÂæ÷FW4'&’Ò¥4ôä'&’‡&Vg2ævWE7G&–ær‚$æ÷FW2"Â%µÒ"’¢–b†æ÷FW4'&’æÆVæwF‚‚’ÓÒ’²Fö7BæÖ¶UFW‡B‡F†—2Â-˜MŠrŠ­ŠŠÍŠò˜]‹˜=˜]Š’"ÂFö7BäÄTäuD…õ4„õ%B’†Œ(ìÉ•ÑÕÉ¸ô(€€€€€€€Ù…°¥Ñ•µÌ€ôÉÉ…ä¡¹½Ñ•ÍÉÉ…ä¹±•¹Ñ  ¤¤ì¤€´ø(€€€€€€€€€€€Ù…°½‰¨€ô¹½Ñ•ÍÉÉ…ä¹•Ñ)M=9=‰©•Ð¡¤¤(€€€€€€€€€€€€ˆ‘í½‰¨¹•ÑMÑÉ¥¹œ ‰‘…Ñ”ˆ¥õq¸‘í½‰¨¹•ÑMÑÉ¥¹œ ‰Ñ•áÐˆ¤¹Ñ…­” ÌÔ¥ô¸¸¸ˆ(€€€€€€€ô(€€€€€€€±•ÉÑ¥…±½œ¹	Õ¥±‘•È¡Ñ¡¥Ì¤¹Í•ÑQ¥Ñ±” ‹bŸffbÃfbÇbŸb¨ƒbŸffb·fbãb¤ˆ¤¹Í•Ñ%Ñ•µÌ¡¥Ñ•µÌ¤ì|°Ý¡¥ €´ø(€€€€€€€€€€€ÍÑ½Á1¥ÍÑ•¹¥¹œ ¤(€€€€€€€€€€€Ù…°Ð€ô¹½Ñ•ÍÉÉ…ä¹•Ñ)M=9=‰©•Ð¡Ý¡¥ ¤¹•ÑMÑÉ¥¹œ ‰Ñ•áÐˆ¤(€€€€€€€€€€€•Ñ9½Ñ”¹Í•ÑQ•áÐ¡Ð¤ì½¹™¥Éµ•‘Q•áÐ€ôÐ(€€€€€€€ô¹Í•Ñ9•…Ñ¥Ù•	ÕÑÑ½¸ ‹b—bëfbŸfˆ°¹Õ±°¤¹Í¡½Ü ¤(€€€ô((€€€½Ù•ÉÉ¥‘”™Õ¸½¹•ÍÑÉ½ä ¤ìÍÕÁ•È¹½¹•ÍÑÉ½ä ¤ìÍÁ••¡I•½¹¥é•Èü¹‘•ÍÑÉ½ä ¤ô)ô
+    private fun setupSpeechRecognizer() {
+        speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this)
+        speechIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-EG")
+            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+        }
+
+        speechRecognizer?.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) {
+                tvStatus.text = "Ø¬Ø§Ø±ÙŠ Ø§Ù„Ø§Ø³ØªÙ…Ø§Ø¹... ØªØ­Ø¯Ø« Ø§Ù„Ø¢Ù†"
+            }
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onError(error: Int) {
+                if (isListening) restartListening()
+            }
+            override fun onResults(results: Bundle?) {
+                val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                if (!matches.isNullOrEmpty()) {
+                    val chunk = matches[0]
+                    confirmedText = if (confirmedText.isEmpty()) chunk else "$confirmedText $chunk"
+                    etNote.setText(confirmedText)
+                    etNote.setSelection(etNote.text.length)
+                }
+                if (isListening) restartListening()
+            }
+            override fun onPartialResults(partialResults: Bundle?) {
+                val matches = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                if (!matches.isNullOrEmpty()) {
+                    val p = matches[0]
+                    etNote.setText(if (confirmedText.isEmpty()) p else "$confirmedText $p")
+                    etNote.setSelection(etNote.text.length)
+                }
+            }
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+    }
+
+    private fun startListening() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+            != PackageManager.PERMISSION_GRANTED) {
+            checkAudioPermission()
+            return
+        }
+        confirmedText = etNote.text.toString().trim()
+        isListening = true
+        btnMic.text = "Ø¥ÙŠÙ‚Ø§Ù Ø§Ù„ØªØ³Ø¬ÙŠÙ„"
+        speechRecognizer?.startListening(speechIntent)
+    }
+
+    private fun restartListening() {
+        try {
+            speechRecognizer?.cancel()
+            speechRecognizer?.startListening(speechIntent)
+        } catch (e: Exception) { e.printStackTrace() }
+    }
+
+    private fun stopListening() {
+        isListening = false
+        speechRecognizer?.stopListening()
+        btnMic.text = "Ø§Ø¶ØºØ· Ù„Ù„ØªØ­Ø¯Ø«"
+        tvStatus.text = "ØªÙ… Ø¥ÙŠÙ‚Ø§Ù Ø§Ù„ØªØ³Ø¬ÙŠÙ„"
+    }
+
+    private fun saveNoteLocally(content: String) {
+        val prefs = getSharedPreferences("VoiceNotesPrefs", Context.MODE_PRIVATE)
+        val notesArray = JSONArray(prefs.getString("Notes", "[]"))
+        val date = SimpleDateFormat("yyyy/MM/dd - hh:mm a", Locale("ar")).format(Date())
+        val newNote = JSONObject().apply {
+            put("date", date)
+            put("text", content)
+        }
+        val updated = JSONArray().apply { put(newNote) }
+        for (i in 0 until notesArray.length()) updated.put(notesArray.getJSONObject(i))
+        prefs.edit().putString("Notes", updated.toString()).apply()
+    }
+
+    private fun showSavedNotesDialog() {
+        val prefs = getSharedPreferences("VoiceNotesPrefs", Context.MODE_PRIVATE)
+        val notesArray = JSONArray(prefs.getString("Notes", "[]"))
+        if (notesArray.length() == 0) {
+            Toast.makeText(this, "Ù„Ø§ ØªÙˆØ¬Ø¯ Ù…Ø°ÙƒØ±Ø§Øª Ù…Ø­ÙÙˆØ¸Ø©", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val items = Array(notesArray.length()) { i ->
+            val obj = notesArray.getJSONObject(i)
+            "${obj.getString("date")}
+${obj.getString("text").take(35)}..."
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Ø§Ù„Ù…Ø°ÙƒØ±Ø§Øª Ø§Ù„Ù…Ø­ÙÙˆØ¸Ø©")
+            .setItems(items) { _, which ->
+                stopListening()
+                val t = notesArray.getJSONObject(which).getString("text")
+                etNote.setText(t)
+                confirmedText = t
+            }
+            .setNegativeButton("Ø¥ØºÙ„Ø§Ù‚", null)
+            .show()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        speechRecognizer?.destroy()
+    }
+}
